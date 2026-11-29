@@ -46,10 +46,7 @@ praktikum-basis-data/
 │   │   └── delete.redis
 │   └── workload-query/                      query sesuai kebutuhan aplikasi (dilayani Redis)
 ├── evidence/
-│   └── screenshots/                         bukti gambar untuk laporan
-├── requirements.txt
-├── .env.example
-└── .gitignore
+     └── screenshots/                         bukti gambar untuk laporan
 ```
 
 ## Alur Migrasi (ETL)
