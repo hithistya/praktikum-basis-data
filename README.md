@@ -4,7 +4,7 @@
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redis/redis-original-wordmark.svg" alt="Redis" height="90">
 </p>
 
-<h1 align="center">Praktikum Basis Data - Modul 13<br>Polyglot Persistence (MySQL → Redis)</h1>
+<h1 align="center">Praktikum Basis Data - Modul 13</h1>
 
 <p align="center">
   <img src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL">
