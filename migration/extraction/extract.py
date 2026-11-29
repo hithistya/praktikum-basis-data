@@ -5,9 +5,14 @@ Dua mode:
   * dump  : membaca dari file .sql hasil ekspor phpMyAdmin (untuk uji tanpa server).
 
 Keempat query sama persis dengan Bagian D.1 laporan.
+
+Cara menjalankan:
+  python migration\\extraction\\extract.py dump
+  python migration\\extraction\\extract.py mysql
 """
 import os
 import re
+import sys
 from pathlib import Path
 
 QUERIES = {
@@ -24,9 +29,18 @@ QUERIES = {
     "riwayat_status": "SELECT * FROM riwayat_status ORDER BY waktu_perubahan, id_riwayat",
 }
 
+# Lokasi default file dump: <root proyek>/mysql/source-schema-and-data/...
+DEFAULT_DUMP = (
+    Path(__file__).resolve().parents[2]
+    / "mysql"
+    / "source-schema-and-data"
+    / "db_laporan_kerusakan_jalan.sql"
+)
 
+
+# --------------------------------------------------------------- mode mysql
 def extract_from_mysql():
-    import mysql.connector  # pip install mysql-connector-python
+    import mysql.connector
 
     conn = mysql.connector.connect(
         host=os.getenv("MYSQL_HOST", "localhost"),
@@ -92,7 +106,13 @@ def _parse_values(text):
             while text[j] not in ",)":
                 j += 1
             tok = text[i:j].strip()
-            row.append(None if tok.upper() == "NULL" else int(tok) if re.fullmatch(r"-?\d+", tok) else tok)
+            row.append(
+                None
+                if tok.upper() == "NULL"
+                else int(tok)
+                if re.fullmatch(r"-?\d+", tok)
+                else tok
+            )
             i = j
     return rows
 
@@ -108,7 +128,7 @@ def read_dump(path):
     return tables
 
 
-def extract_from_dump(path):
+def extract_from_dump(path=DEFAULT_DUMP):
     t = read_dump(path)
     latest = {}
     for h in t["hasil_deteksi"]:
@@ -124,3 +144,31 @@ def extract_from_dump(path):
             t["riwayat_status"], key=lambda r: (r["waktu_perubahan"], r["id_riwayat"])
         ),
     }
+
+
+# --------------------------------------------------------------------- main
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else "dump"
+
+    if mode == "mysql":
+        data = extract_from_mysql()
+    elif mode == "dump":
+        path = Path(sys.argv[2]) if len(sys.argv) > 2 else DEFAULT_DUMP
+        data = extract_from_dump(path)
+    else:
+        print(f"Mode tidak dikenal: {mode} (pilih 'mysql' atau 'dump')")
+        sys.exit(1)
+
+    print(f"Mode: {mode}")
+    print("-" * 32)
+    for name, rows in data.items():
+        print(f"{name:15} : {len(rows)} baris")
+
+    if data["laporan"]:
+        print("-" * 32)
+        print("Contoh laporan[0]:")
+        print(data["laporan"][0])
+
+
+if __name__ == "__main__":
+    main()
