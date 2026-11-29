@@ -1,14 +1,8 @@
-"""Tahap 3 - Loading: ekstraksi -> transformasi -> tulis ke Redis.
-
-Contoh:
-  python migration/loading/load_to_redis.py                      # MySQL -> Redis
-  python migration/loading/load_to_redis.py --source dump        # dari file .sql
-  python migration/loading/load_to_redis.py --source dump --dry-run   # hanya cetak perintah
-"""
 import argparse
 import os
 import sys
 from pathlib import Path
+import redis 
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "migration" / "extraction"), str(ROOT / "migration" / "transformation")]
@@ -70,8 +64,6 @@ def main():
         for k, v in exp.items():
             print(f"  {k:28}{v}")
         return 0
-
-    import redis  # pip install redis
 
     r = redis.Redis(host=os.getenv("REDIS_HOST", "localhost"), port=int(os.getenv("REDIS_PORT", "6379")),
                     db=int(os.getenv("REDIS_DB", "0")), password=os.getenv("REDIS_PASSWORD") or None,
