@@ -47,7 +47,7 @@ def extract_from_mysql():
         port=int(os.getenv("MYSQL_PORT", "3306")),
         user=os.getenv("MYSQL_USER", "root"),
         password=os.getenv("MYSQL_PASSWORD", ""),
-        database=os.getenv("MYSQL_DATABASE", "db_laporan_kerusakan_jalan"),
+        database=os.getenv("MYSQL_DATABASE", "db_laporan_kerusakan_jalan.sql"),
     )
     try:
         cur = conn.cursor(dictionary=True)
